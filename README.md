@@ -62,9 +62,9 @@ Lift is the key metric: very popular products such as whole milk appear
   vegetables in 19.3%, rolls/buns in 18.4%.
 - **Liquor → bottled beer** is the strongest association (lift 5.2).
 - **"Cooking from scratch" trips.** Herbs, beef, onions or rice in the
-  basket make root vegetables 3.8 to 4.9 times more likely.
+  basket make root vegetables 3.7 to 4.9 times more likely.
 - **Fresh dairy + fruit cluster.** Butter, curd, whipped/sour cream, yogurt
-  and tropical fruit reinforce each other (lift 3.9 to 4.5).
+  and tropical fruit reinforce each other (lift up to 4.5).
 
 | If the basket contains | it also tends to contain | Confidence | Lift | Baskets |
 |---|---|---:|---:|---:|
