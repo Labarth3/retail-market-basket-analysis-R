@@ -66,7 +66,7 @@ actions (store layout, bundles, promotions, recommendations).
   are `r sprintf("%.1f", kept$lift[1])` times more likely than average to
   also buy bottled beer.
 - **"Cooking from scratch" baskets.** Herbs, beef, onions or rice in the
-  basket make root vegetables 3.8–4.9 times more likely: these are meal
+  basket make root vegetables 3.7–4.9 times more likely: these are meal
   preparation trips.
 - **A fresh-dairy and fruit cluster.** Butter, curd, whipped/sour cream,
   yogurt and tropical fruit reinforce each other: a breakfast/dessert
@@ -186,8 +186,8 @@ centre of the network: they are the products that many different baskets
 | Pattern | Evidence | Suggested action |
 |---|---|---|
 | Liquor → bottled beer | lift `r sprintf("%.1f", kept$lift[kept$lhs == "liquor" & kept$rhs == "bottled beer"])` | Place beer next to the spirits aisle; "party" bundle (spirits + beer + soda). |
-| Herbs, beef, onions, rice → root vegetables | lift 3.8–4.9 | Recipe-based displays and meal bundles (e.g. stew kit: beef + root vegetables + herbs); put fresh herbs inside the vegetable section. |
-| Butter, curd, cream, yogurt ↔ tropical fruit | lift 3.9–4.5 | Cross-merchandise fruit in the dairy aisle; "breakfast" bundle (yogurt + fruit). |
+| Herbs, beef, onions, rice → root vegetables | lift 3.7–4.9 | Recipe-based displays and meal bundles (e.g. stew kit: beef + root vegetables + herbs); put fresh herbs inside the vegetable section. |
+| Butter, curd, cream, yogurt ↔ tropical fruit | lift up to 4.5 | Cross-merchandise fruit in the dairy aisle; "breakfast" bundle (yogurt + fruit). |
 | Whole milk is in a quarter of baskets | support `r pct(item_freq$support[1])` | Keep milk at the back of the store so customers walk past the complementary products; avoid discounting a product that already brings traffic. |
 | Many single-product baskets | `r pct(mean(sizes == 1))` of trips | Target "next product" recommendations (checkout, app, receipts) using the one-product rules above. |
 
