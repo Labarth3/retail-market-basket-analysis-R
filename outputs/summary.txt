@@ -1,0 +1,28 @@
+Baskets              : 9,835
+Distinct items       : 169
+Mean basket size     : 4.41 items
+Median basket size   : 3 items
+Single-item baskets  : 22.0%
+Matrix density       : 2.61%
+
+Top 20 items:
+  whole milk                 2,513 baskets  (25.6%)
+  other vegetables           1,903 baskets  (19.3%)
+  rolls/buns                 1,809 baskets  (18.4%)
+  soda                       1,715 baskets  (17.4%)
+  yogurt                     1,372 baskets  (14.0%)
+  bottled water              1,087 baskets  (11.1%)
+  root vegetables            1,072 baskets  (10.9%)
+  tropical fruit             1,032 baskets  (10.5%)
+  shopping bags                969 baskets  ( 9.9%)
+  sausage                      924 baskets  ( 9.4%)
+  pastry                       875 baskets  ( 8.9%)
+  citrus fruit                 814 baskets  ( 8.3%)
+  bottled beer                 792 baskets  ( 8.1%)
+  newspapers                   785 baskets  ( 8.0%)
+  canned beer                  764 baskets  ( 7.8%)
+  pip fruit                    744 baskets  ( 7.6%)
+  fruit/vegetable juice        711 baskets  ( 7.2%)
+  whipped/sour cream           705 baskets  ( 7.2%)
+  brown bread                  638 baskets  ( 6.5%)
+  domestic eggs                624 baskets  ( 6.3%)
