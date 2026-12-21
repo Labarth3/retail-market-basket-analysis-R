@@ -1,0 +1,26 @@
+"lhs","rhs","support","confidence","coverage","lift","count"
+"liquor","bottled beer",0.0047,0.422,0.0111,5.2406,46
+"herbs + whole milk","root vegetables",0.0042,0.5395,0.0077,4.9494,41
+"herbs + other vegetables","root vegetables",0.0039,0.5,0.0077,4.5872,38
+"butter + other vegetables + yogurt","tropical fruit",0.0031,0.4762,0.0064,4.5381,30
+"citrus fruit + other vegetables + tropical fruit","root vegetables",0.0045,0.4944,0.009,4.5357,44
+"beef + tropical fruit","root vegetables",0.0038,0.4933,0.0076,4.5261,37
+"onions + other vegetables + whole milk","root vegetables",0.0033,0.4923,0.0066,4.5166,32
+"beef + soda","root vegetables",0.004,0.4875,0.0081,4.4725,39
+"curd + tropical fruit + whole milk","yogurt",0.004,0.6094,0.0065,4.3682,39
+"beef + citrus fruit","root vegetables",0.0039,0.4578,0.0084,4.2003,38
+"other vegetables + rolls/buns + tropical fruit","root vegetables",0.0036,0.4545,0.0078,4.1702,35
+"other vegetables + pip fruit + yogurt","tropical fruit",0.0036,0.4375,0.0081,4.1694,35
+"citrus fruit + other vegetables + root vegetables","tropical fruit",0.0045,0.4314,0.0104,4.111,44
+"citrus fruit + other vegetables + whole milk","root vegetables",0.0058,0.4453,0.013,4.0855,57
+"citrus fruit + root vegetables + tropical fruit","other vegetables",0.0045,0.7857,0.0057,4.0607,44
+"chicken + citrus fruit","root vegetables",0.0031,0.4412,0.0069,4.0475,30
+"butter + other vegetables + tropical fruit","yogurt",0.0031,0.5556,0.0055,3.9824,30
+"herbs","root vegetables",0.007,0.4312,0.0163,3.9565,69
+"tropical fruit + whipped/sour cream + whole milk","yogurt",0.0044,0.5513,0.0079,3.9518,43
+"citrus fruit + other vegetables + yogurt","tropical fruit",0.0032,0.4133,0.0076,3.9391,31
+"beef + other vegetables + whole milk","root vegetables",0.004,0.4286,0.0093,3.9319,39
+"other vegetables + tropical fruit + whipped/sour cream","root vegetables",0.0034,0.4286,0.0078,3.9319,33
+"other vegetables + pip fruit + root vegetables","tropical fruit",0.0034,0.4125,0.0081,3.9311,33
+"butter + tropical fruit + whole milk","yogurt",0.0034,0.541,0.0062,3.878,33
+"pip fruit + whipped/sour cream","tropical fruit",0.0038,0.4066,0.0093,3.8749,37

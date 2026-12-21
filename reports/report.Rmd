@@ -1,11 +1,217 @@
 ---
-title: "Retail Market Basket Analysis (Full R)"
+title: "Market Basket Analysis of 9,835 Grocery Baskets"
+subtitle: "Which products are bought together, and what a retailer can do about it"
 author: "Rayan Belharat"
-output: html_document
+date: "`r format(Sys.Date(), '%B %Y')`"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: kable
+    mathjax: null
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
-library(arules)
-library(arulesViz)
-library(dplyr)
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
+                      fig.align = "center", out.width = "100%")
+suppressPackageStartupMessages({
+  library(arules)
+  library(dplyr)
+  library(knitr)
+})
+source("R/config.R")
+
+transactions   <- readRDS(file.path(config$processed_dir, "transactions.rds"))
+rules_all      <- readRDS(file.path(config$processed_dir, "rules_all.rds"))
+rules_filtered <- readRDS(file.path(config$processed_dir, "rules_filtered.rds"))
+
+item_freq <- read.csv(file.path(config$output_dir, "item_frequency.csv"))
+kept      <- rules_to_df(rules_filtered) |> arrange(desc(lift))
+sizes     <- size(transactions)
+
+fig  <- function(name) include_graphics(normalizePath(file.path(config$figures_dir, name)), rel_path = FALSE)
+pct  <- function(x, d = 1) paste0(formatC(100 * x, format = "f", digits = d), "%")
+num  <- function(x) format(x, big.mark = ",")
+rule_table <- function(df, n = 10) {
+  df |>
+    slice_head(n = n) |>
+    transmute(`If the basket contains` = lhs,
+              `it also tends to contain` = rhs,
+              Baskets = count,
+              Support = pct(support, 2),
+              Confidence = pct(confidence, 0),
+              Lift = sprintf("%.2f", lift)) |>
+    kable(align = "llrrrr")
+}
+```
+
+# Summary
+
+This report applies **market basket analysis** to one month of real
+point-of-sale data from a grocery store: `r num(length(transactions))`
+shopping baskets covering `r nitems(transactions)` product categories.
+The goal is to find products that customers buy *together* more often than
+chance would predict, and to turn those patterns into concrete retail
+actions (store layout, bundles, promotions, recommendations).
+
+**Main findings**
+
+- **A few staples drive traffic.** Whole milk is in
+  `r pct(item_freq$support[1])` of all baskets, followed by
+  `r item_freq$item[2]` (`r pct(item_freq$support[2])`) and
+  `r item_freq$item[3]` (`r pct(item_freq$support[3])`).
+- **The strongest pair is liquor → bottled beer**: customers who buy liquor
+  are `r sprintf("%.1f", kept$lift[1])` times more likely than average to
+  also buy bottled beer.
+- **"Cooking from scratch" baskets.** Herbs, beef, onions or rice in the
+  basket make root vegetables 3.8–4.9 times more likely: these are meal
+  preparation trips.
+- **A fresh-dairy and fruit cluster.** Butter, curd, whipped/sour cream,
+  yogurt and tropical fruit reinforce each other: a breakfast/dessert
+  mission.
+- After filtering, `r nrow(kept)` rules are strong (lift ≥ `r config$min_lift`),
+  frequent (≥ `r config$min_count` baskets) and statistically significant.
+
+# Data
+
+The data is the `Groceries` dataset distributed with the R package
+**arules** (Hahsler, Hornik & Reutterer, 2006): 30 days of real
+transactions from a typical local grocery outlet, with products aggregated
+into `r nitems(transactions)` categories. It is public and anonymous: there
+is no customer, price or date information, only which products were bought
+together.
+
+| Indicator | Value |
+|---|---|
+| Baskets | `r num(length(transactions))` |
+| Product categories | `r nitems(transactions)` |
+| Mean basket size | `r sprintf("%.1f", mean(sizes))` products |
+| Median basket size | `r median(sizes)` products |
+| Baskets with a single product | `r pct(mean(sizes == 1))` |
+
+# Exploratory analysis
+
+## Most frequent products
+
+```{r top-items}
+fig("top_items.png")
+```
+
+A handful of staples (milk, vegetables, bread rolls, soda, yogurt) appear in
+a large share of baskets. This matters for the rules below: any product that
+is very common will appear on the right-hand side of many rules simply
+because it is everywhere. **Lift** corrects for this, which is why it is
+the main ranking metric of this study.
+
+## Basket size
+
+```{r basket-sizes}
+fig("basket_sizes.png")
+```
+
+Most trips are small: half of the baskets contain `r median(sizes)` products
+or fewer, and `r pct(mean(sizes == 1))` contain a single product. Small
+baskets are where cross-selling has the most room to grow.
+
+# Method
+
+## Association rules in one paragraph
+
+A rule reads **{A} → {B}**: "baskets that contain A also tend to contain B".
+Three numbers describe it:
+
+- **Support**: share of all baskets that contain A *and* B. Measures how
+  often the rule applies.
+- **Confidence**: among baskets that contain A, the share that also contain
+  B. Estimates P(B | A).
+- **Lift**: confidence divided by the overall share of baskets containing B.
+  Lift = 1 means A tells us nothing about B; lift = 3 means B is three times
+  more likely when A is in the basket.
+
+## Pipeline
+
+1. **Apriori mining** with support ≥ `r config$min_support` (about
+   `r round(config$min_support * length(transactions))` baskets) and
+   confidence ≥ `r pct(config$min_confidence, 0)`, rules of
+   `r config$min_len` to `r config$max_len` products:
+   `r num(length(rules_all))` non-redundant rules. A rule is redundant when
+   a simpler rule (fewer products on the left) is at least as confident.
+2. **Business filter**: lift ≥ `r config$min_lift`, at least
+   `r config$min_count` supporting baskets, and a **Fisher exact test**
+   significant at `r config$significance` after Bonferroni correction (we
+   test hundreds of rules at once, so we guard against chance findings).
+3. **Result**: `r nrow(kept)` rules.
+
+```{r scatter}
+fig("rules_scatter.png")
+```
+
+# Results
+
+## Strongest associations
+
+```{r top-rules-chart}
+fig("top_rules.png")
+```
+
+```{r top-rules-table}
+rule_table(kept, 15)
+```
+
+## Simple one-product rules
+
+Rules with a single product on the left are the easiest to act on (one
+trigger product, one recommendation):
+
+```{r single-rules}
+kept |>
+  filter(!grepl(" + ", lhs, fixed = TRUE)) |>
+  rule_table(12)
+```
+
+## How products connect
+
+```{r network}
+fig("rules_network.png")
+```
+
+Root vegetables, other vegetables, tropical fruit and yogurt sit at the
+centre of the network: they are the products that many different baskets
+"lead to". Liquor and bottled beer form an isolated pair.
+
+# Business recommendations
+
+| Pattern | Evidence | Suggested action |
+|---|---|---|
+| Liquor → bottled beer | lift `r sprintf("%.1f", kept$lift[kept$lhs == "liquor" & kept$rhs == "bottled beer"])` | Place beer next to the spirits aisle; "party" bundle (spirits + beer + soda). |
+| Herbs, beef, onions, rice → root vegetables | lift 3.8–4.9 | Recipe-based displays and meal bundles (e.g. stew kit: beef + root vegetables + herbs); put fresh herbs inside the vegetable section. |
+| Butter, curd, cream, yogurt ↔ tropical fruit | lift 3.9–4.5 | Cross-merchandise fruit in the dairy aisle; "breakfast" bundle (yogurt + fruit). |
+| Whole milk is in a quarter of baskets | support `r pct(item_freq$support[1])` | Keep milk at the back of the store so customers walk past the complementary products; avoid discounting a product that already brings traffic. |
+| Many single-product baskets | `r pct(mean(sizes == 1))` of trips | Target "next product" recommendations (checkout, app, receipts) using the one-product rules above. |
+
+# Limitations
+
+- **Association is not causation.** A rule says products co-occur, not that
+  promoting one will sell the other. Recommendations should be validated with
+  an A/B test (e.g. bundle in some stores only).
+- **One store, one month, no prices.** Seasonality and margins are not
+  visible, so the business value of each rule cannot be ranked by profit.
+- **Aggregated categories.** "Other vegetables" groups many products; rules
+  involving it are less specific than rules on single products.
+
+# Reproducibility
+
+Everything in this report is produced by the scripts in the `R/` folder:
+
+```
+Rscript R/00_setup.R          # install packages (once)
+Rscript run_all.R --report    # run the analysis and rebuild this report
+```
+
+Thresholds are set in `R/config.R`.
+
+*Data source: Hahsler, M., Hornik, K., & Reutterer, T. (2006). Implications
+of probabilistic data modeling for mining association rules. In From Data
+and Information Analysis to Knowledge Engineering (pp. 598–605). Springer.*
